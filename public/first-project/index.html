@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset='utf-8'>
+        <title>First project</title>
+        <!--
+            Modern three.js is published as ES modules (the old global THREE script is gone).
+            The import map tells the browser where `import ... from 'three'` lives, no bundler needed.
+        -->
+        <script type='importmap'>
+            {
+                "imports": {
+                    "three": "/vendor/three/three.module.js",
+                    "three/addons/": "/vendor/three/addons/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <h1>
+            First project
+        </h1>
+    <script type='module' src='./index.js'></script>
+    </body>
+</html>

@@ -1,0 +1,417 @@
+html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: monospace;
+    user-select: none;
+}
+
+/* Layers, from back to front:
+   0  the web page windows (CSS3DRenderer)
+   1  the WebGL canvas: transparent "holes" where windows are, and clicks go through it to the pages
+   2+ the interface (crosshair, texts, buttons, menus) */
+#world-canvas {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+#windows-layer {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none; /* only the windows themselves catch clicks, the empty space around them does not */
+}
+
+#crosshair,
+#debug,
+#hint {
+    z-index: 2;
+}
+
+.world-window {
+    display: block;
+    border: none;
+    background: #fff;
+    backface-visibility: hidden; /* seen from behind, only the dark frame of the WebGL side shows */
+}
+
+#crosshair {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background:
+        linear-gradient(#fff, #fff) center / 2px 100% no-repeat,
+        linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
+    mix-blend-mode: difference;
+}
+
+#debug {
+    position: fixed;
+    left: 8px;
+    top: 8px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+    font-size: 13px;
+    white-space: pre;
+    pointer-events: none;
+}
+
+#hint {
+    position: fixed;
+    left: 50%;
+    top: calc(50% + 24px);
+    transform: translateX(-50%);
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+#hint.hidden,
+#menu-button.hidden,
+#block-menu.hidden,
+#block-menu .tile.hidden,
+#block-menu .osk.hidden {
+    display: none;
+}
+
+/* The ":" button, to open the block menu without a keyboard */
+#menu-button {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 5; /* above the pause screen, so it can be clicked from there too */
+    padding: 6px 12px;
+    font: 18px monospace;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#menu-button:hover {
+    border-color: #fff;
+}
+
+/* The ":" block menu */
+#block-menu {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    z-index: 10;
+}
+
+#block-menu .panel {
+    background: #161616;
+    border: 2px solid #555;
+    padding: 16px;
+    min-width: 440px;
+}
+
+#block-menu .title {
+    color: #9fd4ff;
+}
+
+#block-menu .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 80px);
+    gap: 8px;
+    min-height: 220px; /* room for every section, so the panel does not jump while filtering */
+    align-content: start;
+}
+
+#block-menu .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+    text-align: center;
+}
+
+#block-menu .section {
+    grid-column: 1 / -1;
+    color: #888;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#block-menu .section.hidden {
+    display: none;
+}
+
+/* Strip of open windows: cards in one row that scrolls left and right */
+#block-menu .strip-title {
+    margin-top: 14px;
+    color: #888;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#block-menu .strip-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+#block-menu .strip {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    min-width: 0; /* lets the strip shrink inside the panel and scroll, instead of widening the panel */
+    min-height: 44px;
+}
+
+#block-menu .scroll {
+    font-size: 20px;
+    padding: 2px 8px;
+}
+
+#block-menu .card {
+    flex: 0 0 150px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 8px 8px 10px;
+    box-sizing: border-box;
+    border: 2px solid #444;
+    background: #2a2a2a;
+    scroll-snap-align: start;
+    font-size: 12px;
+}
+
+#block-menu .card span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#block-menu .card.active {
+    border-color: #fff;
+    background: #383838;
+}
+
+#block-menu .card.hidden {
+    display: none;
+}
+
+#block-menu .card-close {
+    flex: none;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 6px;
+}
+
+#block-menu .card-close:hover {
+    background: #c0392b;
+}
+
+#block-menu .preview {
+    margin-top: 6px;
+    color: #9fd4ff;
+    font-size: 12px;
+    min-height: 1.2em;
+}
+
+#block-menu .action-icon svg {
+    display: block;
+    width: 48px;
+    height: 48px;
+}
+
+#block-menu .tile canvas {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+}
+
+#block-menu .tile.current span {
+    color: #ffd966;
+}
+
+#block-menu .tile.active {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Bottom line looks like vim's command line: ":" + what you typed + a blinking block cursor */
+#block-menu .cmdline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding: 4px 6px;
+    background: #000;
+    font-size: 15px;
+}
+
+#block-menu .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+#block-menu button {
+    font-family: monospace;
+    color: #fff;
+    background: #333;
+    border: 1px solid #666;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+#block-menu button:hover {
+    background: #4a4a4a;
+}
+
+#block-menu .close {
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 8px;
+}
+
+#block-menu .keyboard-toggle {
+    padding: 3px 8px;
+}
+
+/* Small keyboard drawing (inline SVG, so it looks the same whatever fonts are installed) */
+.kbd-icon {
+    width: 1.4em;
+    height: 0.95em;
+    margin-left: 0.25em;
+    vertical-align: -0.1em;
+}
+
+#block-menu .keyboard-toggle .kbd-icon {
+    width: 24px;
+    height: 16px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+/* On-screen keyboard */
+#block-menu .osk {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+#block-menu .osk .row {
+    display: flex;
+    gap: 5px;
+}
+
+#block-menu .osk .key {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+}
+
+#block-menu .osk .key.wide {
+    width: auto;
+    min-width: 64px;
+    padding: 0 10px;
+}
+
+#block-menu .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    vertical-align: text-bottom;
+    background: #fff;
+    animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+#block-menu .help {
+    margin-top: 8px;
+    color: #999;
+    font-size: 11px;
+}
+
+#overlay {
+    position: fixed;
+    z-index: 3;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    cursor: pointer;
+}
+
+#overlay.hidden {
+    display: none;
+}
+
+#overlay .panel {
+    text-align: center;
+}
+
+#overlay h1 {
+    margin: 0 0 8px;
+}
+
+#overlay .start {
+    font-size: 20px;
+    margin: 0 0 16px;
+}
+
+#overlay td, #overlay th {
+    padding: 2px 12px;
+    text-align: left;
+}
+
+#overlay th {
+    color: #9fd4ff;
+}
+
+#overlay td:first-child {
+    color: #ffd966;
+    text-align: right;
+}
+
+/* three.js' VRButton positions itself at the bottom center with inline styles.
+   It lives in this box in the top right corner instead. */
+#vr-entry {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 1000;
+}
+
+#vr-entry > * {
+    position: static !important;
+    display: block;
+}

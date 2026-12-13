@@ -18,7 +18,7 @@
   },
   "homepage": "https://github.com/jotaoncode/threejs-learning#readme",
   "dependencies": {
-    "express": "^4.15.2",
-    "three": "^0.84.0"
+    "express": "^5.3.0",
+    "three": "^0.187.0"
   }
 }

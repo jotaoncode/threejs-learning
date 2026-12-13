@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset='utf-8'>
+        <title>Voxel World</title>
+        <link href='./style.css' rel='stylesheet'>
+        <!--
+            An import map lets the browser resolve bare imports like `import * as THREE from 'three'`
+            without any bundler. The server exposes node_modules/three under /vendor/three.
+        -->
+        <script type='importmap'>
+            {
+                "imports": {
+                    "three": "/vendor/three/three.module.js",
+                    "three/addons/": "/vendor/three/addons/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <div id='crosshair'></div>
+        <div id='debug'></div>
+        <div id='hint' class='hidden'>click to look around &middot; click a window to use its page</div>
+        <button id='menu-button' title='Blocks (or type :)'>:<svg class='kbd-icon' viewBox='0 0 24 16' aria-hidden='true'><rect x='0.75' y='0.75' width='22.5' height='14.5' rx='2' fill='none' stroke='currentColor' stroke-width='1.5'/><g fill='currentColor'><rect x='4' y='4' width='2' height='2'/><rect x='8' y='4' width='2' height='2'/><rect x='12' y='4' width='2' height='2'/><rect x='16' y='4' width='2' height='2'/><rect x='5' y='8' width='2' height='2'/><rect x='9' y='8' width='2' height='2'/><rect x='13' y='8' width='2' height='2'/><rect x='17' y='8' width='2' height='2'/><rect x='7' y='11.5' width='10' height='1.5'/></g></svg></button>
+
+        <div id='vr-entry'></div>
+
+        <div id='overlay'>
+            <div class='panel'>
+                <h1>Voxel World</h1>
+                <p class='start'>Click to play, press any gamepad button, or enter VR</p>
+                <p>Options (blocks, web page windows): type <b>:</b> or use the <b>:<svg class='kbd-icon' viewBox='0 0 24 16' aria-hidden='true'><rect x='0.75' y='0.75' width='22.5' height='14.5' rx='2' fill='none' stroke='currentColor' stroke-width='1.5'/><g fill='currentColor'><rect x='4' y='4' width='2' height='2'/><rect x='8' y='4' width='2' height='2'/><rect x='12' y='4' width='2' height='2'/><rect x='16' y='4' width='2' height='2'/><rect x='5' y='8' width='2' height='2'/><rect x='9' y='8' width='2' height='2'/><rect x='13' y='8' width='2' height='2'/><rect x='17' y='8' width='2' height='2'/><rect x='7' y='11.5' width='10' height='1.5'/></g></svg></b> button in the bottom-left corner (it has an on-screen keyboard)</p>
+                <table>
+                    <tr><th></th><th>Keyboard + mouse</th><th>Gamepad</th><th>VR controllers</th></tr>
+                    <tr><td>Move</td><td>W A S D</td><td>Left stick</td><td>Left stick</td></tr>
+                    <tr><td>Look / turn</td><td>Mouse</td><td>Right stick</td><td>Your head, right stick snaps 30&deg;</td></tr>
+                    <tr><td>Jump</td><td>Space</td><td>A</td><td>A</td></tr>
+                    <tr><td>Sprint</td><td>Shift</td><td>Left stick click</td><td>Left stick click</td></tr>
+                    <tr><td>Break block</td><td>Left click</td><td>RT</td><td>Trigger / pinch</td></tr>
+                    <tr><td>Place block</td><td>Right click</td><td>LT</td><td>Grip / grab</td></tr>
+                    <tr><td>Choose block</td><td>: opens the block menu, Esc closes it</td><td>LB / RB</td><td>X / Y</td></tr>
+                    <tr><td>Fly mode</td><td>F</td><td>Y</td><td>B</td></tr>
+                    <tr><td>Fly down</td><td>Shift / Ctrl</td><td>B</td><td>Right stick down</td></tr>
+                    <tr><td>Pause</td><td>Esc</td><td>-</td><td>Exit VR</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <script type='module' src='./js/main.js'></script>
+    </body>
+</html>

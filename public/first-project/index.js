@@ -1,3 +1,6 @@
+// THREE is not a global variable anymore: this file is an ES module and imports it (see the import map in index.html)
+import * as THREE from 'three';
+
 var scene, camera, renderer;
 var geometry, material, mesh;
 
